@@ -1,8 +1,21 @@
 # Fun Facts
 
+**Live:** https://adviia.sumitksr.xyz
+
 A topic goes in; short facts for readers aged 6 to 12 come out, each checked against its source. Checked facts are stored in a catalogue and fetched per reader.
 
 Built with Next.js (JavaScript), PostgreSQL and OpenAI models. Sources: Wikipedia, Simple English Wikipedia and Wikidata. AI use: Claude Code helped plan and write this code.
+
+## What is where
+
+| Hand-in item | File |
+|---|---|
+| Design note, 4 pages, with diagram | [docs/design-note.pdf](docs/design-note.pdf) |
+| Sample output, 10 topics | [sample-output.jsonl](sample-output.jsonl) |
+| Evaluation | [below](#evaluation) and [eval/REPORT-new-after.md](eval/REPORT-new-after.md) |
+| Fetch latency under load | [below](#fetch-latency) |
+| Model benchmark | [eval/BENCHMARK.md](eval/BENCHMARK.md) |
+| What does not work yet | [Known limits](#known-limits) and the design note |
 
 ## Run it
 
@@ -32,6 +45,7 @@ npm test
 npm run eval                                       # precision, recall and cost; about $0.50 and 1 to 6 minutes
 npm run topic -- octopus Mercury > sample.jsonl    # one JSON line per candidate
 npm run topic -- --dry --fresh octopus             # does not add facts to the catalogue
+node eval/load.js                                  # fetch latency on 200,000 made-up facts; free
 ```
 
 ## Evaluation
@@ -49,6 +63,17 @@ On 2026-12-30, on the 10 unseen topics:
 | Cost per 1,000 kept facts | $0.20 | $0.48 |
 
 "After" adds stricter writer and judge instructions, temperature 0, and a second look by `gpt-6.1-terra`, which uses its own knowledge. `eval/REPORT.md` is the first run on the development topics, before these changes.
+
+## Fetch latency
+
+`eval/load.js` sends requests on a fixed schedule for 10 seconds per rate. No model is called. Measured on 2026-12-31:
+
+| Where | Load | Server p50 | p95 | p99 | Failed |
+|---|---|---|---|---|---|
+| [Live site](eval/load-live.txt) (Vercel and Neon, free plans) | 20 a second | 5.1 ms | 8.4 ms | 26.4 ms | 0 of 200 |
+| [Laptop](eval/load-embedded.txt), 200,000 made-up facts | 50 a second | 4.4 ms | 27.4 ms | 31.3 ms | 0 of 500 |
+
+The live test uses exact topic names only. The laptop mix includes misspellings, which take about 25 ms. The embedded database handles one query at a time and fills up near 140 a second. The brief's 2,000 a second has not been shown.
 
 ## Model benchmark
 
@@ -71,6 +96,8 @@ The second report says $0.30, but its writer prompts were partly cached from ear
 
 ## Known limits
 
+- True facts can be rejected when their year is not in the cited sentences. This happened to three Simone Biles facts in the sample.
+- The spelling search slows down as the list of names grows, so it needs replacing before a million topics.
 - Cost is close to the $0.50 limit. The second look is 43% of it.
 - The stricter checks reject about a quarter of the good candidates.
 - About 4 in 10 facts change when a topic is made again from scratch. Normal requests return the stored run, so readers do not see this.

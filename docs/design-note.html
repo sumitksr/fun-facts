@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Fun Facts: design note</title><style>
+@page{size:A4;margin:15mm 16mm}*{box-sizing:border-box}
+body{font:9.6pt/1.42 "Segoe UI",Arial,sans-serif;color:#10231c;margin:0}
+h1{font-size:19pt;margin:0 0 2pt;color:#0b4a38}h2{font-size:12.5pt;margin:12pt 0 4pt;color:#0b4a38;break-after:avoid}h3{font-size:10pt;margin:7pt 0 2pt;break-after:avoid}
+p{margin:0 0 5pt}ul,ol{margin:0 0 5pt;padding-left:15pt}li{margin-bottom:2pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 7pt;font-size:8.7pt;break-inside:avoid}th,td{text-align:left;vertical-align:top;padding:2.6pt 5pt;border-bottom:.6pt solid #d3e0d8}th{background:#eef4f0}
+code{font:8.6pt Consolas,monospace}svg{width:100%;height:auto;display:block;margin:4pt 0 6pt;break-inside:avoid}.m{color:#4c5f57}a{color:#0b4a38}
+</style></head><body>
+<h1>Fun Facts: design note</h1>
+<p class="m">Sumit Kumar · ADIIVA AI/ML internship take-home · Live: <a href="https://adviia.sumitksr.xyz">adviia.sumitksr.xyz</a> · Code: <a href="https://github.com/sumitksr/fun-facts">github.com/sumitksr/fun-facts</a></p>
+<p><b>In short.</b> A cheap model writes facts from Wikipedia sentences, and code plus two other models try to reject them. On 10 topics never used for tuning, a stronger model rated 99% of kept facts true and safe (71 of 72), at $0.48 per 1,000 kept. On the live site, 99% of fetches took 26 ms or less at the server at 20 a second. No model was trained and no fact was labelled by hand.</p>
+<svg viewBox="0 0 760 318" font-family="Segoe UI,Arial" font-size="10.5" role="img" aria-label="Diagram of Parts 1 and 2">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4c5f57"/></marker></defs>
+<rect x="1" y="1" width="758" height="142" rx="8" fill="#eef4f0"/><rect x="1" y="176" width="758" height="141" rx="8" fill="#eef4f0"/>
+<g font-weight="600" fill="#0b4a38" font-size="11.5"><text x="12" y="18">Part 1: generate and verify</text><text x="12" y="193">Part 2: store and fetch</text></g>
+<g fill="#fff" stroke="#0b4a38"><rect x="12" y="32" width="88" height="46" rx="5"/><rect x="120" y="32" width="88" height="46" rx="5"/><rect x="228" y="32" width="88" height="46" rx="5"/><rect x="336" y="32" width="88" height="46" rx="5"/><rect x="444" y="32" width="88" height="46" rx="5"/><rect x="552" y="32" width="88" height="46" rx="5"/><rect x="660" y="32" width="88" height="46" rx="5"/>
+<rect x="12" y="206" width="104" height="46" rx="5"/><rect x="146" y="206" width="124" height="46" rx="5"/><rect x="300" y="206" width="124" height="46" rx="5"/><rect x="454" y="206" width="124" height="46" rx="5"/><rect x="622" y="206" width="126" height="46" rx="5" fill="#0b4a38"/>
+<rect x="146" y="270" width="278" height="36" rx="5"/><rect x="622" y="270" width="126" height="36" rx="5"/></g>
+<rect x="336" y="102" width="304" height="30" rx="5" fill="#fbeeed" stroke="#a3292b"/>
+<g text-anchor="middle" fill="#10231c"><text x="56" y="52">Topic to</text><text x="56" y="66">meaning</text><text x="164" y="52">Pick source</text><text x="164" y="66">sentences</text><text x="272" y="52">Write up to 14</text><text x="272" y="66">gpt-6-luna</text><text x="380" y="52">Code checks</text><text x="380" y="66">free</text><text x="488" y="52">Judge</text><text x="488" y="66">gpt-5.6-luna</text><text x="596" y="52">Moderation,</text><text x="596" y="66">repeats</text><text x="704" y="52">Second look</text><text x="704" y="66">gpt-6.1-terra</text>
+<text x="488" y="121" fill="#a3292b">Rejected, with the check that failed and why</text>
+<text x="64" y="226">Fetch: topic,</text><text x="64" y="240">reader, age, safety</text><text x="208" y="226">Match name, plural,</text><text x="208" y="240">then spelling</text><text x="362" y="226">Filter age, safety</text><text x="362" y="240">and already seen</text><text x="516" y="226">Return best first,</text><text x="516" y="240">mark as seen</text><text x="685" y="226" fill="#fff">Catalogue</text><text x="685" y="240" fill="#fff">PostgreSQL</text>
+<text x="285" y="286">No match: answer "pending" at once, queue the topic,</text><text x="285" y="299">then run Part 1 in the background</text><text x="685" y="286">Pull a fact</text><text x="685" y="299">with a reason</text></g>
+<g stroke="#4c5f57" fill="none" marker-end="url(#a)"><path d="M100 55H118"/><path d="M208 55H226"/><path d="M316 55H334"/><path d="M424 55H442"/><path d="M532 55H550"/><path d="M640 55H658"/><path d="M380 78V100"/><path d="M488 78V100"/><path d="M596 78V100"/><path d="M704 78V117H642"/><path d="M725 78V204"/><path d="M116 229H144"/><path d="M270 229H298"/><path d="M424 229H452"/><path d="M622 215H580"/><path d="M208 252V268"/><path d="M685 270V254"/></g>
+<text x="718" y="164" text-anchor="end" fill="#0b4a38" font-weight="600">Kept: up to 10, with evidence, checks and cost</text></svg>
+
+<h2>Part 1: generate and verify</h2>
+<ol>
+<li><b>Meaning.</b> Wikipedia and Wikidata turn the typed text into one page. "Mercury" gives the planet and lists the element, the car maker and the god as other meanings.</li>
+<li><b>Sources.</b> About 30,000 characters of Wikipedia and Simple English Wikipedia are picked and every sentence is numbered. The page revision is saved, so a reviewer sees exactly the text we used.</li>
+<li><b>Write.</b> One call proposes up to 14 facts. Each must cite sentence numbers, which costs less than copying quotes and can be checked by code.</li>
+<li><b>Code checks.</b> One sentence, 140 characters at most, names its subject, no blocked words, and every number must appear in the evidence. These are free and caught all 32 planted wrong numbers.</li>
+<li><b>Judge.</b> A different model checks true, safe, fun, age, clear and neutral against the evidence, seven facts at a time.</li>
+<li><b>Moderation and repeats.</b> OpenAI's free moderation model checks safety again. Embeddings find similar facts, and a model decides close pairs, because "two hearts" and "three hearts" look alike to embeddings.</li>
+<li><b>Second look.</b> A stronger model with no evidence in front of it asks whether an expert would object. This catches things the source states loosely. Together with stricter instructions, it raised precision from 90% to 99%.</li>
+</ol>
+<p><b>Never pad.</b> A topic with little source text returns fewer facts or none. <b>Reruns.</b> A finished topic returns its stored run, so the same request gives the same answer. Made again from scratch, 62% of facts repeat. <b>Audit.</b> <code>GET /api/facts/ID</code> shows evidence, source revision, every check, models, cost and pull history.</p>
+
+<h2>Part 2: store and fetch</h2>
+<table><tr><th style="width:25%">Need</th><th>Design</th></tr>
+<tr><td>Match how people type</td><td>A table of names and synonyms from Wikipedia and Wikidata, then plural rules, then a spelling search (one or two letters off). Same-name topics: the best known first, the others offered.</td></tr>
+<tr><td>Best first, never repeated</td><td>Each fact has a permanent number in its topic. Each reader and topic pair keeps a short list of numbers seen. One database function reads, filters and updates it under a row lock, so two requests at once cannot return the same fact.</td></tr>
+<tr><td>Age and safety</td><td>Decided when the fact is checked, stored on it, and filtered on every fetch.</td></tr>
+<tr><td>Topic with no facts</td><td>An instant "pending" reply. The topic joins a queue and is made after the reply is sent.</td></tr>
+<tr><td>Refuse repeats</td><td>Each new fact is compared with its nearest stored facts, including pulled ones, so a wrong fact cannot come back in new words.</td></tr>
+<tr><td>Pull a fact</td><td>One transaction marks it pulled and records why. Nothing is cached, so the next fetch no longer returns it.</td></tr></table>
+<h3>Growing to 50 million facts and 5 million readers</h3>
+<ul>
+<li><b>Split the data.</b> Facts are always read by topic and history by reader, so partition facts by topic and history by reader. Each fetch then touches one partition of each.</li>
+<li><b>Names in memory.</b> Exact names go to a cache. The spelling search is our slowest step and must be replaced by a prepared table of near-miss spellings (see "What does not work yet").</li>
+<li><b>Repeats.</b> Compare with facts in the same and linked topics when saving, and scan the whole catalogue in the background.</li>
+<li><b>Making facts.</b> 100,000 a day is about 11,800 topics at 8.5 kept each, or roughly 8 runs at once at a minute each. The live Wikipedia API slows us down long before that, so use its downloadable dumps. The full catalogue needs 50 facts per topic, so each topic needs several runs over different sections. Filling it takes 500 days at this rate.</li></ul>
+<h3>Monthly cost at that scale (an estimate, not measured)</h3>
+<table><tr><th>Item</th><th>Basis</th><th>Per month</th></tr>
+<tr><td>Making 100,000 facts a day</td><td>Measured $0.477 per 1,000, 30 days. Falls once the catalogue is full</td><td>$1,430</td></tr>
+<tr><td>Database with a standby copy</td><td>Amazon RDS PostgreSQL, 16 vCPU and 128 GB, priced as twice the $1.912 an hour listed for the 8 vCPU size</td><td>$2,790</td></tr>
+<tr><td>Storage</td><td>500 GB on both copies at $0.115 per GB. Facts are about 4 KB each (200 GB); the rest is indexes and history</td><td>$115</td></tr>
+<tr><td>App servers and name cache</td><td>Allowance</td><td>$400</td></tr>
+<tr><th>Total</th><th></th><th>About $4,700</th></tr></table>
+<p class="m">Prices are from public price lists read on 31 December 2026, not a quote. The database size is a judgement: 2,000 fetches a second means 2,000 small writes a second, which must be load-tested on that hardware.</p>
+
+<h2>Trade-offs</h2>
+<table><tr><th style="width:27%">Choice</th><th>Gain</th><th>Price paid</th></tr>
+<tr><td>Strict checks over more facts</td><td>Precision rose from 90% to 99%</td><td>Recall fell from 95% to 75%, and cost rose from $0.20 to $0.48</td></tr>
+<tr><td>One database for everything</td><td>Pulls, history and repeats stay consistent; little to run</td><td>Every fetch writes, so the database is the limit</td></tr>
+<tr><td>No cache in front</td><td>A pulled fact disappears at once</td><td>Every fetch reaches the database</td></tr>
+<tr><td>Wikipedia only</td><td>Free, versioned, and rich in synonyms</td><td>Its mistakes and gaps become ours; the second look covers some</td></tr>
+<tr><td>OpenAI models only</td><td>One key, one bill, quick to compare</td><td>Writer, judges and reviewer may share blind spots</td></tr></table>
+
+<h2>Evaluation: what we measured</h2>
+<table><tr><th style="width:38%">On 10 topics never used for tuning</th><th>Result</th></tr>
+<tr><td>True and safe, per <code>gpt-6.2-sol</code></td><td>99% (71 of 72; 95% range 93 to 100%). With web search, 95% true (38 of 40)</td></tr>
+<tr><td>Pass every check, per the same reviewer</td><td>78% (56 of 72). Most disagreements are about "clear" and "fun"</td></tr>
+<tr><td>Good candidates kept (recall)</td><td>75% (56 of 75)</td></tr>
+<tr><td>Wrong claims we planted, caught</td><td>99% (71 of 72). The brief's own examples: 13 of 13</td></tr>
+<tr><td>Cost per 1,000 kept</td><td>$0.477: second look 43%, judge 38%, writing 18%, the rest 1%</td></tr>
+<tr><td>The 10 sample topics, made on the live site</td><td>85 kept and 31 rejected, at $0.455 per 1,000 kept</td></tr></table>
+<p><b>How we know.</b> The reviewer model takes no part in the pipeline. We also changed numbers and claims in good facts and counted how many were caught. Recall counts only facts the writer proposed.</p>
+<table><tr><th>Fetch latency</th><th>Load</th><th>Server p50</th><th>p95</th><th>p99</th><th>Failed</th></tr>
+<tr><td>Live site (Vercel and Neon, free plans), 5 topics</td><td>10 a second</td><td>5.4 ms</td><td>8.8 ms</td><td>15.9 ms</td><td>0 of 100</td></tr>
+<tr><td>Same</td><td>20 a second</td><td>5.1 ms</td><td>8.4 ms</td><td>26.4 ms</td><td>0 of 200</td></tr>
+<tr><td>Laptop, 200,000 made-up facts, 20,000 topics</td><td>50 a second</td><td>4.4 ms</td><td>27.4 ms</td><td>31.3 ms</td><td>0 of 500</td></tr>
+<tr><td>Same</td><td>150 a second</td><td>4.3 ms</td><td>26.8 ms</td><td>33.4 ms</td><td>0 of 1,500</td></tr></table>
+<p><code>eval/load.js</code> sends requests on a fixed schedule for 10 seconds per rate. The laptop mix is 88% exact names, 5% plurals, 5% misspellings and 2% unknown; the live test uses exact names only. Callers of the live site wait about 270 ms, mostly network. The first live requests after a quiet spell were slower (p99 103 ms at 2 a second). The laptop database handles one query at a time and fills up near 140 a second: at 150, callers waited up to 0.8 s at p99, in a queue the server figure does not show. <b>We have not shown 2,000 a second.</b></p>
+
+<h2>Part 3: which models we would use</h2>
+<table><tr><th>Role</th><th>Use</th><th>Why, against the others tested</th></tr>
+<tr><td>Writer</td><td><code>gpt-6-luna</code></td><td>74% of its candidates pass every check, at $0.38 per 1,000 kept in total. The other five reached 37% to 69% and cost $0.64 to $1.29</td></tr>
+<tr><td>Judge</td><td><code>gpt-5.6-luna</code></td><td>Caught 92% of planted errors and lost 11% of good facts. <code>gpt-6-luna</code> costs half as much but lost 34%</td></tr>
+<tr><td>Second look</td><td><code>gpt-6.1-terra</code>, low thinking</td><td>99% precision on unseen topics, against 93% with no thinking (about $0.34 per 1,000)</td></tr></table>
+<p>Compared: <code>gpt-6-luna</code>, <code>gpt-5.6-luna</code>, <code>gpt-5.4-nano</code>, <code>gpt-5.4-mini</code>, <code>gpt-4.1-mini</code>, <code>gpt-4o-mini</code> and <code>gpt-6.1-terra</code>. Every check, cost and time is in <code>eval/BENCHMARK.md</code>.</p>
+
+<h2>What does not work yet, and what comes next</h2>
+<ul>
+<li><b>Good facts rejected over years.</b> Three true Simone Biles facts failed because "2016" or "2013" was not in the cited sentences. Next: give the code check the section's dates.</li>
+<li><b>Slow sources.</b> Wikipedia slowed us down with three topics at once: finding sources took up to 104 seconds. Next: use the dumps.</li>
+<li><b>Spelling search will not scale.</b> It takes about 25 ms on 40,000 names and grows with the list. Next: a prepared table of near-miss spellings.</li>
+<li><b>Few facts for ages 6 and 7.</b> Only 8 of 72 kept facts suit them. Next: a separate request for easier facts.</li>
+<li><b>Wrong first guess.</b> "Python" means the programming language, because that page is read more than the snake's.</li>
+<li><b>Thin reasons.</b> The judge often gives one reason for all six checks. Next: ask for a reason only where a check is close.</li>
+<li><b>Same moment, same fact.</b> Two servers could both store one new fact in different words. Next: lock by topic while saving.</li></ul>
+
+<h2>Tools, and where AI helped</h2>
+<p>Next.js and React (plain JavaScript), PostgreSQL with <code>vector</code>, <code>pg_trgm</code> and <code>fuzzystrmatch</code>, Vercel, Neon, OpenAI's API (<code>text-embedding-3-small</code> and <code>omni-moderation-latest</code>, plus the models above), Wikipedia and Wikidata. Claude Code, an AI coding assistant, helped plan the system, write the code, run the evaluation and draft this note.</p>
+</body></html>
