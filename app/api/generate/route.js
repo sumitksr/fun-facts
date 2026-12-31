@@ -2,7 +2,7 @@ import { getDb } from '../../../lib/db.js';
 import { allowed, bad, failure, json } from '../../../lib/http.js';
 import { runPipeline } from '../../../lib/pipeline.js';
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);

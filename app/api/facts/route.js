@@ -4,7 +4,7 @@ import { getDb } from '../../../lib/db.js';
 import { bad, failure, json, wholeNumber } from '../../../lib/http.js';
 import { processJobs } from '../../../lib/jobs.js';
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 export async function GET(request) {
   const started = performance.now();
